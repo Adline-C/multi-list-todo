@@ -9,13 +9,23 @@ class TodoItem:
           self.done = False
        else:
           self.done = True
+
 class TodoList:
    def __init__(self,title):
       self.items = []
       self.title=title
-   def add_item(self,name):
-      item=TodoItem(name)
-      self.items.append(item)
+   def add_item(self,item):
+      n=TodoItem(item)
+      self.items.append(n)
+   def count_completed(self):
+      count=0
+      for i in self.items:
+         if i.done==True:
+            count+=1
+      return count
+   def progress(self):
+      return(f"{self.count_completed()} done out of {len(self.items)} items")
+
 try:
    s1=TodoItem("           ")
    print(s1.name)
@@ -28,5 +38,12 @@ except ValueError as e:
    print("Error:",e)
 s2=TodoList("Buy Milk")
 s2.add_item("milk")
+s2.add_item("groceries")
+s2.add_item("lunch")
 for i in s2.items:
    print(i.name)
+s2.items[0].toggle()
+print(s2.progress())
+s2.items[0].toggle()
+print(s2.progress())
+  
