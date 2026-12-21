@@ -13,9 +13,9 @@ class TodoList:
    def __init__(self,title):
       self.items = []
       self.title=title
-   def add_item(self,item):
-      n=TodoItem(item)
-      self.items.append(n)
+   def add_item(self,name):
+      item=TodoItem(name)
+      self.items.append(item)
 try:
    s1=TodoItem("           ")
    print(s1.name)
