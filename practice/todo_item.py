@@ -23,6 +23,12 @@ class TodoList:
          if i.done==True:
             count+=1
       return count
+   def unfinished_items(self):
+      unfinished = []
+      for i in self.items:
+            if i.done == False:
+                  unfinished.append(i)
+      return unfinished
    def progress(self):
       return(f"{self.count_completed()} done out of {len(self.items)} items")
 
