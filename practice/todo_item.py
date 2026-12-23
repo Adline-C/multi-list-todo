@@ -29,6 +29,14 @@ class TodoList:
             if i.done == False:
                   unfinished.append(i)
       return unfinished
+   def remove_item(self):
+      r_item_name=input("Which item do u want to remove? ").strip()
+      for i in self.items:
+         if i.name.lower() == r_item_name.lower():
+            self.items.remove(i)
+            print(f"{r_item_name} has been removed from the list.")
+      print("Item not found in the list.")
+      return
    def progress(self):
       return(f"{self.count_completed()} done out of {len(self.items)} items")
 
@@ -52,4 +60,7 @@ s2.items[0].toggle()
 print(s2.progress())
 s2.items[0].toggle()
 print(s2.progress())
+s2.remove_item()
+for i in s2.items:
+   print(i.name)
   
