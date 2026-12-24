@@ -14,9 +14,9 @@ A Flask web application where users manage several independent To-Do lists. Each
 - Postman (Planned)
 
 ## Features Built So Far
-- `TodoItem` class with name, priority (`low`, `medium`, `high`), and done/not-done toggle
-- `TodoList` class to add, remove (case-insensitive), display unfinished items, and track progress
-- Input validation with `ValueError` for blank or too-long names and invalid priorities
+- `TodoItem` class to store a task's name, priority, and done status (with a toggle)
+- `TodoList` class to add, remove, and view unfinished tasks, plus track progress
+- Basic input validation for blank names, long names, and invalid priorities
 
 ## How to Run (Current)
 ```bash
