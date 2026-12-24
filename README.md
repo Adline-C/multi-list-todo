@@ -12,3 +12,7 @@ A Flask web application where users manage several independent To-Do lists. Each
 - Flask (Planned)
 - SQLite (Planned)
 - Postman (Planned)
+- 
+## How to Run (Current)
+```bash
+python todo_item.py
