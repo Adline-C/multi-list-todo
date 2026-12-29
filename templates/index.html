@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Multi-List Todo</title>
+    <link rel="stylesheet" href="C:\Users\Adline\Music\Multi Todo List\multi-list-todo\static\styles.css">
+</head>    
+<body>
+    <h2>Multi-List Todo</h2>
+            <ul>
+                {% for list in lists %}
+                <li>{{list.name}}</li>
+                {% endfor %}    
+            </ul>
+</body>
+</html>
