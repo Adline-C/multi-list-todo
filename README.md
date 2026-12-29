@@ -19,5 +19,11 @@ A Flask web application where users manage several independent To-Do lists. Each
 - Basic input validation for blank names, long names, and invalid priorities
 
 ## How to Run (Current)
+### Python To-Do List Program
 ```bash
 python todo_item.py
+```
+### Flask Application
+```bash
+python sample_flask.py
+```
