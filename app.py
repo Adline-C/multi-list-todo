@@ -22,19 +22,25 @@ def count_completed_items(list_id):
             if i["done"]:
                   done_count+=1
     return done_count,total_count
+def get_lists_with_counts():
+    lists_with_counts=[]
+    for l in lists:
+            done_count,total_count=count_completed_items(l["id"])
+            lists_with_counts.append({"id":l["id"],"name":l["name"],"done_count":done_count,"total_count":total_count})
+    return lists_with_counts
+def find_list_by_id(list_id):
+    for l in lists:
+        if l["id"]==list_id:
+            return l
+    return None
 
 @app.route('/')
 def greet():
-    lists_with_counts=[]
-    for l in lists:
-        done_count,total_count=count_completed_items(l["id"])
-        lists_with_counts.append({"id":l["id"],"name":l["name"],"done_count":done_count,"total_count":total_count})
-    return render_template('index.html',lists=lists_with_counts),200
-
+    return render_template('index.html',lists=get_lists_with_counts()),200
 
 @app.route('/lists', methods=['GET'])
 def get_lists():
-    return jsonify(lists),200
+    return jsonify(get_lists_with_counts()),200
 
 @app.route('/lists',methods=['POST'])
 def create_list():
@@ -54,18 +60,15 @@ def create_list():
 
 @app.route('/lists/<int:list_id>',methods=['GET'])
 def get_list(list_id):
-    found_list=None
-    for l in lists:
-        if l["id"]==list_id:
-            found_list=l
-            break
+    found_list=find_list_by_id(list_id)
     if found_list is None:
         return jsonify({"error":"List not found"}),404
     matched_items=[]
     for i in items:
         if i["list_id"]==list_id:
             matched_items.append(i)
-    return jsonify({"list":found_list,"items":matched_items}),200
+    done_count,total_count=count_completed_items(list_id)
+    return jsonify({"list":found_list,"items":matched_items, "done_count": done_count, "total_count": total_count}),200
 
 @app.route('/items/<int:item_id>/toggle',methods=['PATCH'])
 def toggle_item(item_id):
@@ -76,12 +79,12 @@ def toggle_item(item_id):
     return jsonify({"error":"Item not found"}),404
 
 @app.route('/lists/new', methods=['POST'])
-def new_list():
+def create_list_from_form():
     global next_id
     name=request.form.get('name')
     name,error=validate_list_name(name)
     if error:
-        return render_template('index.html',lists=lists,error=error),400
+        return render_template('index.html',lists=get_lists_with_counts(),error=error),400
     else:
         new_list={"id":next_id,"name":name}
         lists.append(new_list)
@@ -90,18 +93,14 @@ def new_list():
 
 @app.route('/list/<int:list_id>',methods=['GET'])
 def view_list(list_id):
-    found_list=None
-    done_count,total_count=count_completed_items(list_id)
-    for l in lists:
-        if l["id"]==list_id:
-            found_list=l
-            break
+    found_list=find_list_by_id(list_id)
     if found_list is None:
-        return render_template('index.html',lists=lists,error="List not found"),404
+        return render_template('index.html',lists=get_lists_with_counts(),error="List not found"),404
     matched_items=[]
     for i in items:
         if i["list_id"]==list_id:
             matched_items.append(i)
+    done_count,total_count=count_completed_items(list_id)
     return render_template('list.html',list=found_list,items=matched_items,done_count=done_count,total_count=total_count),200
 if __name__ == '__main__':
     app.run(debug=True)
