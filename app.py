@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template,redirect,url_for
 next_id = 6
 next_item_id = 6
 
@@ -6,6 +6,13 @@ lists=[{"id":1,"name":"Groceries"},{"id":2,"name":"Work"},{"id":3,"name":"Person
 items=[{"id":1,"list_id":1,"name":"Buy Milk","priority":"low","done":False},{"id":2,"list_id":1,"name":"Buy Eggs","priority":"medium","done":False},{"id":3,"list_id":2,"name":"Report","priority":"high","done":False},{"id":4,"list_id":4,"name":"Submit Assignment","priority":"high","done":False},{"id":5,"list_id":5,"name":"Do Laundry","priority":"medium","done":False}]
 
 app = Flask(__name__)
+def validate_list_name(name):
+        if not isinstance(name, str):
+            return None,"Name must be a string"
+        name=name.strip()
+        if not name or len(name) > 50:
+            return None,"Name must be non empty and at most have 50 characters"
+        return name,None
 
 @app.route('/')
 def greet():
@@ -22,11 +29,9 @@ def create_list():
     if not data:
         return jsonify({"error":"Invalid JSON"}),400
     name=data.get("name")
-    if not isinstance(name, str):
-        return jsonify({"error":"Name must be a string"}),400
-    name=name.strip()
-    if not name or len(name) > 50:
-        return jsonify({"error":"Name must be non empty and at most have 50 characters"}),400
+    name,error=validate_list_name(name)
+    if error:
+        return jsonify({"error":error}),400
     else:
         new_list={"id":next_id,"name":name}
         lists.append(new_list)
@@ -55,6 +60,19 @@ def toggle_item(item_id):
             i["done"]=not i["done"]
             return jsonify(i),200
     return jsonify({"error":"Item not found"}),404
+
+@app.route('/lists/new', methods=['POST'])
+def new_list():
+    global next_id
+    name=request.form.get('name')
+    name,error=validate_list_name(name)
+    if error:
+        return render_template('index.html',lists=lists,error=error),400
+    else:
+        new_list={"id":next_id,"name":name}
+        lists.append(new_list)
+        next_id+=1
+        return redirect(url_for('greet'))
 
 if __name__ == '__main__':
     app.run(debug=True)
