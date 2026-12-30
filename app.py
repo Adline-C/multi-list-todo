@@ -14,9 +14,23 @@ def validate_list_name(name):
             return None,"Name must be non empty and at most have 50 characters"
         return name,None
 
+def count_completed_items(list_id):
+    done_count,total_count=0,0
+    for i in items:
+        if i["list_id"]==list_id:
+            total_count+=1
+            if i["done"]:
+                  done_count+=1
+    return done_count,total_count
+
 @app.route('/')
 def greet():
-    return render_template('index.html', lists=lists)
+    lists_with_counts=[]
+    for l in lists:
+        done_count,total_count=count_completed_items(l["id"])
+        lists_with_counts.append({"id":l["id"],"name":l["name"],"done_count":done_count,"total_count":total_count})
+    return render_template('index.html',lists=lists_with_counts),200
+
 
 @app.route('/lists', methods=['GET'])
 def get_lists():
@@ -77,6 +91,7 @@ def new_list():
 @app.route('/list/<int:list_id>',methods=['GET'])
 def view_list(list_id):
     found_list=None
+    done_count,total_count=count_completed_items(list_id)
     for l in lists:
         if l["id"]==list_id:
             found_list=l
@@ -87,6 +102,6 @@ def view_list(list_id):
     for i in items:
         if i["list_id"]==list_id:
             matched_items.append(i)
-    return render_template('list.html',list=found_list,items=matched_items),200
+    return render_template('list.html',list=found_list,items=matched_items,done_count=done_count,total_count=total_count),200
 if __name__ == '__main__':
     app.run(debug=True)
