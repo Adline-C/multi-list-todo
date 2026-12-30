@@ -74,5 +74,19 @@ def new_list():
         next_id+=1
         return redirect(url_for('greet'))
 
+@app.route('/list/<int:list_id>',methods=['GET'])
+def view_list(list_id):
+    found_list=None
+    for l in lists:
+        if l["id"]==list_id:
+            found_list=l
+            break
+    if found_list is None:
+        return render_template('index.html',lists=lists,error="List not found"),404
+    matched_items=[]
+    for i in items:
+        if i["list_id"]==list_id:
+            matched_items.append(i)
+    return render_template('list.html',list=found_list,items=matched_items),200
 if __name__ == '__main__':
     app.run(debug=True)

@@ -2,14 +2,21 @@
 <html lang="en">
 <head>
     <title>Multi-List Todo</title>
-    <link rel="stylesheet" href="C:\Users\Adline\Music\Multi Todo List\multi-list-todo\static\styles.css">
+    
 </head>    
 <body>
     <h2>Multi-List Todo</h2>
             <ul>
                 {% for list in lists %}
-                <li>{{list.name}}</li>
+                <li><a href="/list/{{list.id}}">{{list.name}}</a></li>
                 {% endfor %}    
             </ul>
+            <form action="/lists/new" method="post">
+                <input type="text" name="name" placeholder="Enter list name">
+                <button type="submit">Create List</button>
+            </form>
+            {% if error %}
+                <p style="color: red;">{{error}}</p>
+            {% endif %}
 </body>
 </html>

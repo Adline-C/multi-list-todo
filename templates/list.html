@@ -1,0 +1,22 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{list.name}}</title>
+</head>
+<body>
+    <div>
+        <ol>
+            {% for item in items %}
+                <li>{{item.name}}</li>
+                {% if item.done %}
+                    <span style="color: green;">(Done)</span>
+                {% else %}
+                    <span style="color: red;">(Not Done)</span>
+                {% endif %}
+            {% endfor %}
+        </ol>
+    </div>
+    <b><a href="/">back</a></b>
+</body>
+</html>
