@@ -7,6 +7,7 @@ lists=[{"id":1,"name":"Groceries"},{"id":2,"name":"Work"},{"id":3,"name":"Person
 items=[{"id":1,"list_id":1,"name":"Buy Milk","priority":"low","done":False},{"id":2,"list_id":1,"name":"Buy Eggs","priority":"medium","done":False},{"id":3,"list_id":2,"name":"Report","priority":"high","done":False},{"id":4,"list_id":4,"name":"Submit Assignment","priority":"high","done":False},{"id":5,"list_id":5,"name":"Do Laundry","priority":"medium","done":False}]
 
 app = Flask(__name__)
+init_db()
 def validate_list_name(name):
         if not isinstance(name, str):
             return None,"Name must be a string"
@@ -43,9 +44,9 @@ def greet():
     FROM lists l
     LEFT JOIN items i ON l.id = i.list_id
     GROUP BY l.id, l.name''')
-    lists=cursor.fetchall()
+    rows=cursor.fetchall()
     conn.close()
-    return render_template('index.html',lists=lists),200
+    return render_template('index.html',lists=rows),200
 
 @app.route('/lists', methods=['GET'])
 def get_lists():
@@ -53,7 +54,6 @@ def get_lists():
 
 @app.route('/lists',methods=['POST'])
 def create_list():
-    global next_id
     data=request.get_json(silent=True)
     if not data:
         return jsonify({"error":"Invalid JSON"}),400
@@ -62,11 +62,13 @@ def create_list():
     if error:
         return jsonify({"error":error}),400
     else:
-        new_list={"id":next_id,"name":name}
-        lists.append(new_list)
-        next_id+=1
-        return jsonify(new_list),201
-
+        conn=get_db()
+        cursor=conn.cursor()
+        cursor.execute('''INSERT INTO lists (name) VALUES (?)''', (name,))
+        new_id=cursor.lastrowid
+        conn.commit()
+        conn.close()
+    return jsonify({"id": new_id, "name": name}),201
 @app.route('/lists/<int:list_id>',methods=['GET'])
 def get_list(list_id):
     found_list=find_list_by_id(list_id)
@@ -81,24 +83,30 @@ def get_list(list_id):
 
 @app.route('/items/<int:item_id>/toggle',methods=['PATCH'])
 def toggle_item(item_id):
-    for i in items:
-        if i["id"]==item_id:
-            i["done"]=not i["done"]
-            return jsonify(i),200
-    return jsonify({"error":"Item not found"}),404
+    conn=get_db()
+    cursor=conn.cursor()
+    cursor.execute('''UPDATE items SET done = NOT done WHERE id = ?''', (item_id,))
+    if cursor.rowcount == 0:
+        conn.close()
+        return jsonify({"error":"Item not found"}),404
+    conn.commit()
+    conn.close()
+    return jsonify({"message":"Item toggled successfully"}),200
 
 @app.route('/lists/new', methods=['POST'])
 def create_list_from_form():
-    global next_id
     name=request.form.get('name')
     name,error=validate_list_name(name)
     if error:
         return render_template('index.html',lists=get_lists_with_counts(),error=error),400
     else:
-        new_list={"id":next_id,"name":name}
-        lists.append(new_list)
-        next_id+=1
-        return redirect(url_for('greet'))
+        conn=get_db()
+        cursor=conn.cursor()
+        cursor.execute('''INSERT INTO lists (name) VALUES (?)''', (name,))
+        new_id=cursor.lastrowid
+        conn.commit()
+        conn.close()
+    return redirect(url_for('greet'))
 
 @app.route('/list/<int:list_id>',methods=['GET'])
 def view_list(list_id):
