@@ -1,4 +1,5 @@
 from flask import Flask, request, jsonify, render_template,redirect,url_for
+from db import get_db, init_db
 next_id = 6
 next_item_id = 6
 
@@ -36,7 +37,15 @@ def find_list_by_id(list_id):
 
 @app.route('/')
 def greet():
-    return render_template('index.html',lists=get_lists_with_counts()),200
+    conn=get_db()
+    cursor=conn.cursor()
+    cursor.execute('''SELECT l.id, l.name, COUNT(i.id) AS total_count,COALESCE(SUM(i.done),0) AS done_count
+    FROM lists l
+    LEFT JOIN items i ON l.id = i.list_id
+    GROUP BY l.id, l.name''')
+    lists=cursor.fetchall()
+    conn.close()
+    return render_template('index.html',lists=lists),200
 
 @app.route('/lists', methods=['GET'])
 def get_lists():

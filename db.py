@@ -15,5 +15,16 @@ def init_db():
     conn.commit()
     conn.close()
 
+def get_db():
+    conn = sqlite3.connect('todo.db')
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+def get_count_of_completed_items(list_id):
+    conn=get_db()
+    cursor=conn.cursor()
+    cursor.execute('''SELECT p.id, p.done FROM items p WHERE p.list_id=? AND p.done=1''', (list_id,))
+    return cursor.fetchall()
+
 if __name__ == '__main__':
     init_db()
